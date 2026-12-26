@@ -97,7 +97,7 @@ button svg{vertical-align:-3px;margin-right:5px}
 </head><body>
 <header><div class="wrap bar">
 <div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M2 8h16M2 16h9m4 0h15M2 24h21" stroke-linecap="round"/><circle cx="25" cy="8" r="3"/></svg>BatchScope <small>Inference simulator</small></div>
-<nav><a class="wide" href="https://samyak39.github.io/#projects">All projects</a><button class="flat" id="guide">Guide</button><a class="link" href="https://github.com/samyak39/batchscope">GitHub ↗</a></nav>
+<nav><a class="wide" href="https://samyak39.github.io/portfolio-v2/#projects">All projects</a><button class="flat" id="guide">Guide</button><a class="link" href="https://github.com/samyak39/batchscope">GitHub ↗</a></nav>
 </div></header>
 <main class="wrap">
 <div class="heading"><div><h1>Explore the cost of waiting</h1><p>Replay a synthetic workload across three scheduling policies. All times are simulated.</p></div>
@@ -127,7 +127,7 @@ button svg{vertical-align:-3px;margin-right:5px}
 </div></div>
 
 </main>
-<footer class="wrap"><span>BatchScope · Built by <a href="https://samyak39.github.io/">Samyak Jain ↗</a></span><span>Local processing · Your files stay in this tab</span></footer>
+<footer class="wrap"><span>BatchScope · Built by <a href="https://samyak39.github.io/portfolio-v2/">Samyak Jain ↗</a></span><span>Local processing · Your files stay in this tab</span></footer>
 <dialog id="help"><div class="spread"><h2>About BatchScope</h2><button id="dismiss">Close</button></div><p>Start with Replay, then select a request to see its full timing. Each row separates queueing, prompt processing (prefill) and output generation (decode). TTFT means time to first output token. Each request reserves input plus output tokens until completion.</p>
 <p>Static batches wait for the entire batch to finish. Continuous batches refill at every step. Shortest first uses known output lengths and promotes jobs after two seconds of waiting. Each policy respects the head of its queue, even if a smaller job could fit.</p>
 <p>Import a JSON array with unique string IDs, integer arrivals in milliseconds and positive input and output token counts. The demo supports up to 300 jobs. The model deliberately omits hardware calibration, cache reuse and preemption. Throughput includes idle time. Rejected requests miss the goal and are excluded from latency percentiles.</p><p><button id="example">Download sample JSON ↓</button></p></dialog>
