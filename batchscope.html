@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>BatchScope · Inference simulator</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:var(--accent);min-width:0}
+button,select,input:not([type=range]),.link{font-size:13px;font-weight:550;background:var(--panel);border:1px solid var(--line);padding:9px 13px;border-radius:var(--r);min-height:38px}
+select{max-width:100%}
+button,select,input[type=range],summary{cursor:pointer}
+button:hover,.link:hover,select:hover{border-color:var(--accent);color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+button.on,.cta,.cta:hover{color:var(--on);background:var(--accent);border-color:var(--accent)}
+button.flat{border:0;background:none;padding:6px;color:var(--muted)}
+a{color:inherit;text-decoration:none}
+a:hover,button.flat:hover{color:var(--accent)}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:clamp(29px,3vw,43px);line-height:1.1;letter-spacing:-.054em;font-weight:650}
+h2{font-size:18px;line-height:1.25;letter-spacing:-.035em}
+h3{font-size:14px;font-weight:650}
+p{color:var(--muted);font-size:14px}small,.small{font-size:12px;color:var(--muted)}
+.mono,.eyebrow,output,td,dd{font:13px/1.5 ui-monospace,'SFMono-Regular',Consolas,monospace;font-variant-numeric:tabular-nums}
+.eyebrow{color:var(--muted);font-size:11px;letter-spacing:1.2px;font-weight:600;text-transform:uppercase}
+.row,nav,.bar,.heading,.brand,.actions,footer,.spread,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread,.bar,.heading,footer{justify-content:space-between}
+.wrap{margin:0 auto;width:min(94%,1350px)}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.bar{min-height:70px;padding:12px 0}
+.brand{font-weight:730;font-size:22px;letter-spacing:-1px;gap:9px}
+.brand svg{width:32px;height:32px;color:var(--accent)}
+.brand small{letter-spacing:.1px;font-size:12px;border-left:1px solid var(--line);padding-left:16px;margin-left:8px;font-weight:500}
+nav{gap:22px;color:var(--muted);font-size:13px}
+.heading{padding:32px 0 24px;gap:18px}
+.heading p{margin-top:9px;max-width:720px}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--card);min-width:0;overflow:hidden}
+.padded{padding:21px}
+.panelHead{padding:17px 21px;border-bottom:1px solid var(--line);min-height:62px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+.stat{padding:20px 22px;min-width:0}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat strong{display:block;font-size:clamp(22px,2.25vw,34px);letter-spacing:-.05em;line-height:1.4;font-weight:620;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.accent{color:var(--accent)}.muted{color:var(--muted)}.bad{color:var(--bad)}.good{color:var(--good)}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+.legend{font-size:12px;color:var(--muted);gap:14px}
+.dot{display:inline-block;width:9px;height:9px;background:currentColor;border-radius:3px;margin-right:6px}
+.chip{font:12px/1.4 ui-monospace,monospace;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
+.scroller{overflow:auto;scrollbar-width:thin}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:left;white-space:nowrap}
+td,th{padding:12px 16px;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:550;background:var(--soft);color:var(--muted);text-align:left}
+tbody tr:last-child td{border:0}tbody tr:hover{background:var(--soft)}
+label{font-size:13px;font-weight:550}
+.control{display:block}input[type=range]{width:100%;margin:10px 0 0;display:block}
+output{color:var(--accent);font-weight:bold}
+summary{font-size:13px;font-weight:600}
+details p{margin-top:10px;font-size:13px}
+footer{font-size:12px;color:var(--muted);padding:24px 0 30px}
+#notice:not(:empty){border:1px solid var(--bad);padding:12px;color:var(--bad);border-radius:var(--r);margin:12px 0;overflow-wrap:anywhere}
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:26px;border-radius:var(--card);width:min(92vw,565px)}
+dialog::backdrop{background:rgba(5,13,25,.57)}
+dialog p{margin-top:14px;line-height:1.7}dialog a{text-decoration:underline}
+button svg{vertical-align:-3px;margin-right:5px}
+[hidden]{display:none!important}
+@media(max-width:750px){
+ .wrap{width:92%}.brand small,nav .wide{display:none}
+ .heading{padding:23px 0 17px}.bar{min-height:60px}nav{gap:12px}
+ .strip{grid-template-columns:1fr 1fr}.stat{padding:14px}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}
+ .padded,.panelHead{padding:15px}.actions{gap:7px}
+ button,select,.link{padding:8px 10px}
+}
+:root{--bg:#091018;--panel:#101b28;--soft:#142433;--fg:#edf5fa;--muted:#a0b3c4;--line:#283746;--accent:#4ee2be;--on:#081714;--bad:#ff9a79;--good:#59edbc;--r:7px;--card:13px}
+.desk{display:grid;grid-template-columns:270px minmax(0,1fr);align-items:start;gap:18px}
+#policies{gap:7px}#policies button{text-align:left}#policies .on{background:#123735;color:var(--accent)}
+#plot{padding:14px 20px 3px}
+.scale,.request{display:grid;grid-template-columns:54px 1fr;align-items:center;gap:6px}
+.scale .row{justify-content:space-between;color:var(--muted);font-size:10px;margin-bottom:6px}
+.request{background:none;border:0;width:100%;padding:0;text-align:left;min-height:23px;color:var(--muted);font-size:11px}
+.request:hover,.request.selected{color:var(--accent);background:#203042}
+.track{position:relative;height:100%;background:repeating-linear-gradient(to right,var(--line) 0 1px,transparent 1px 25%)}
+.track i{position:absolute;height:11px;top:6px;min-width:1px;border-radius:2px}
+.track:after{content:"";position:absolute;top:0;bottom:0;left:var(--cursor);border-left:1px solid #fff}
+#replay{padding:10px 20px 16px}#cursor{flex:1;margin:0}#clock{min-width:65px}
+#frame{background:var(--soft);padding:12px 21px;color:var(--muted);font-size:13px;justify-content:space-between}
+#chosen{font-weight:500;font-size:13px;overflow-wrap:anywhere}
+#result{background:#123735}#result p{color:#cbf9ee}
+#sliders{gap:20px}
+.lane{height:14px;background:#223243;position:relative;border-radius:4px;overflow:hidden}
+.lane i{position:absolute;height:100%;background:var(--accent)}
+@media(max-width:920px){.desk{grid-template-columns:100%}#policies{grid-template-columns:repeat(3,1fr)}#sliders{grid-template-columns:1fr 1fr}#policies button{text-align:center;font-size:12px}}
+@media(max-width:550px){#plot{padding:12px}#policies button{padding:7px 2px}#sliders{gap:14px}#sliders label,#sliders output{font-size:11px}.scale .row{font-size:9px}}
+
+</style>
+</head><body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M2 8h16M2 16h9m4 0h15M2 24h21" stroke-linecap="round"/><circle cx="25" cy="8" r="3"/></svg>BatchScope <small>Inference simulator</small></div>
+<nav><a class="wide" href="https://samyak39.github.io/#projects">All projects</a><button class="flat" id="guide">Guide</button><a class="link" href="https://github.com/samyak39/batchscope">GitHub ↗</a></nav>
+</div></header>
+<main class="wrap">
+<div class="heading"><div><h1>Explore the cost of waiting</h1><p>Replay a synthetic workload across three scheduling policies. All times are simulated.</p></div>
+<div class="actions"><button id="reset">Reset</button><button id="upload"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 11V2M4 6l4-4 4 4M2 10v4h12v-4"/></svg>Import JSON</button><input hidden type="file" accept=".json,application/json" id="inputFile"><button class="cta" id="save">Export report ↓</button></div></div>
+<div id="notice" role="alert"></div>
+<div class="strip panel" id="stats"></div>
+<div class="desk">
+<aside class="panel padded stack">
+ <div class="spread"><h2>Workload</h2><span id="total" class="chip"></span></div>
+ <select aria-label="Workload" id="work"><option value="burst">Burst traffic</option><option value="chat">Steady chat</option><option value="long">Long context</option></select>
+ <div class="spread"><small id="seed">Seed 73</small><button id="shuffle">New sample ↻</button></div>
+ <hr><h2>Scheduler</h2>
+ <div id="policies" class="stack"></div>
+ <div class="stack" id="sliders"></div>
+ <details><summary>Timing model</summary><p>Each iteration costs 3 ms plus 0.035 ms per input token and 0.38 ms per output token. Each active request gets one prefill chunk or one decoded token per step.</p></details>
+</aside>
+<div class="stack">
+ <section class="panel">
+  <div class="panelHead spread"><h2>Request timeline</h2><div class="legend"><span><i class="dot" style="color:#52637d"></i>Queued</span><span><i class="dot" style="color:#bf9bff"></i>Prefill</span><span><i class="dot accent"></i>Decode</span></div></div>
+  <div id="plot"></div>
+  <div class="spread padded" id="replay"><button class="cta" id="play">▶ Replay</button><input type="range" id="cursor" min="0" max="1000" value="360" aria-label="Replay cursor"><output id="clock"></output></div>
+  <div id="frame" class="row"></div>
+  <div class="spread panelHead"><strong id="chosen"></strong><div class="row"><button id="prev" aria-label="Previous requests">←</button><small id="page"></small><button id="next" aria-label="Next requests">→</button></div></div>
+ </section>
+ <section class="panel"><div class="panelHead spread"><h2>Policy comparison</h2><button id="tune">Sweep 18 configurations ↗</button></div><div class="scroller" id="comparison"></div><div id="result" hidden class="padded"></div></section>
+ <section class="panel"><div class="panelHead spread"><h2>Latency distribution</h2><small>Arrival to completion · p50, p95, p99</small></div><div id="dist" class="padded stack"></div></section>
+</div></div>
+
+</main>
+<footer class="wrap"><span>BatchScope · Built by <a href="https://samyak39.github.io/">Samyak Jain ↗</a></span><span>Local processing · Your files stay in this tab</span></footer>
+<dialog id="help"><div class="spread"><h2>About BatchScope</h2><button id="dismiss">Close</button></div><p>Start with Replay, then select a request to see its full timing. Each row separates queueing, prompt processing (prefill) and output generation (decode). TTFT means time to first output token. Each request reserves input plus output tokens until completion.</p>
+<p>Static batches wait for the entire batch to finish. Continuous batches refill at every step. Shortest first uses known output lengths and promotes jobs after two seconds of waiting. Each policy respects the head of its queue, even if a smaller job could fit.</p>
+<p>Import a JSON array with unique string IDs, integer arrivals in milliseconds and positive input and output token counts. The demo supports up to 300 jobs. The model deliberately omits hardware calibration, cache reuse and preemption. Throughput includes idle time. Rejected requests miss the goal and are excluded from latency percentiles.</p><p><button id="example">Download sample JSON ↓</button></p></dialog>
+<script type="module">
+import {workload,simulate,sweep,defaults,policies,quantile} from 'data:text/javascript;base64,LyoqIERldGVybWluaXN0aWMsIHZpcnR1YWwtdGltZSBkZWNvZGVyIHNpbXVsYXRvci4gVGltZXMgYXJlIG1zLCBtZW1vcnkgaW4gS1YgdG9rZW5zLiAqLwpleHBvcnQgY29uc3QgZGVmYXVsdHMgPSB7CiAgc2xvdHM6IDgsIGNhcGFjaXR5OiA4MTkyLCBjaHVuazogMjU2LCBvdmVyaGVhZDogMywgcHJlZmlsbDogMC4wMzUsIGRlY29kZTogMC4zOCwKICBwb2xpY3k6ICdjb250aW51b3VzJywgdGFyZ2V0OiAzNTAKfQpleHBvcnQgY29uc3QgcG9saWNpZXMgPSBbJ3N0YXRpYycsICdjb250aW51b3VzJywgJ3Nob3J0ZXN0J10KZXhwb3J0IGZ1bmN0aW9uIHJhbmRvbShzZWVkKSB7CiAgbGV0IHN0YXRlID0gc2VlZCA+Pj4gMAogIHJldHVybiAoKSA9PiAoKHN0YXRlID0gKE1hdGguaW11bChzdGF0ZSwgMTY2NDUyNSkgKyAxMDEzOTA0MjIzKSA+Pj4gMCkgLyA0Mjk0OTY3Mjk2KQp9CgpleHBvcnQgZnVuY3Rpb24gd29ya2xvYWQocHJvZmlsZSA9ICdidXJzdCcsIHNlZWQgPSA3MywgY291bnQgPSA2NCkgewogIGNvbnN0IHJhbmQgPSByYW5kb20oc2VlZCkKICBsZXQgdGltZSA9IDAKICByZXR1cm4gQXJyYXkuZnJvbSh7bGVuZ3RoOiBjb3VudH0sIChfLCBpKSA9PiB7CiAgICBjb25zdCBpc0xvbmcgPSBwcm9maWxlID09PSAnbG9uZycgfHwgKHByb2ZpbGUgPT09ICdidXJzdCcgJiYgcmFuZCgpIDwgMC4xOCkKICAgIHRpbWUgKz0gcHJvZmlsZSA9PT0gJ2J1cnN0JyA/IChpICYmIGkgJSAxNiA9PT0gMCA/IDUwMCA6IDE2ICogcmFuZCgpKSA6IDM4ICsgcmFuZCgpICogMTEwCiAgICByZXR1cm4ge2lkOiAnUicgKyBTdHJpbmcoaSArIDEpLnBhZFN0YXJ0KDMsJzAnKSwgYXJyaXZhbDogTWF0aC5mbG9vcih0aW1lKSwKICAgICAgaW5wdXQ6IE1hdGgucm91bmQoNDUgKyByYW5kKCkgKiAoaXNMb25nID8gMTQzMCA6IDM5MCkpLAogICAgICBvdXRwdXQ6IE1hdGgucm91bmQoMTIgKyByYW5kKCkgKiAoaXNMb25nID8gMjg1IDogODUpKX0KICB9KQp9CmV4cG9ydCBmdW5jdGlvbiBxdWFudGlsZSh2YWx1ZXMsIGZyYWN0aW9uKSB7CiAgaWYgKCF2YWx1ZXMubGVuZ3RoKSByZXR1cm4gMAogIGNvbnN0IHNvcnRlZCA9IFsuLi52YWx1ZXNdLnNvcnQoKGEsYikgPT4gYS1iKQogIHJldHVybiBzb3J0ZWRbTWF0aC5tYXgoMCwgTWF0aC5jZWlsKHNvcnRlZC5sZW5ndGggKiBmcmFjdGlvbikgLSAxKV0KfQoKZXhwb3J0IGZ1bmN0aW9uIHNpbXVsYXRlKGlucHV0LCBvcHRpb25zID0ge30sIHJlY29yZCA9IHRydWUpIHsKICBjb25zdCBjZmcgPSB7Li4uZGVmYXVsdHMsIC4uLm9wdGlvbnN9CiAgaWYgKCFwb2xpY2llcy5pbmNsdWRlcyhjZmcucG9saWN5KSkgdGhyb3cgRXJyb3IoJ1Vua25vd24gcG9saWN5JykKICBmb3IgKGNvbnN0IGtleSBvZiBbJ3Nsb3RzJywnY2FwYWNpdHknLCdjaHVuaycsJ292ZXJoZWFkJywncHJlZmlsbCcsJ2RlY29kZScsJ3RhcmdldCddKSB7CiAgICBjb25zdCBuID0gY2ZnW2tleV0KICAgIGlmICghTnVtYmVyLmlzRmluaXRlKG4pIHx8IG4gPD0gMCB8fCBuID4gMWU3KSB0aHJvdyBFcnJvcignSW52YWxpZCAnICsga2V5KQogIH0KICBmb3IgKGNvbnN0IGtleSBvZiBbJ3Nsb3RzJywnY2FwYWNpdHknLCdjaHVuayddKSB7CiAgICBpZiAoIU51bWJlci5pc0ludGVnZXIoY2ZnW2tleV0pKSB0aHJvdyBFcnJvcignRXhwZWN0ZWQgd2hvbGUgJyArIGtleSkKICB9CiAgaWYgKCFBcnJheS5pc0FycmF5KGlucHV0KSB8fCAhaW5wdXQubGVuZ3RoIHx8IGlucHV0Lmxlbmd0aCA+IDMwMCkgdGhyb3cgRXJyb3IoJ1VzZSAx4oCTMzAwIHJlcXVlc3RzLicpCiAgY29uc3QgaWRzID0gbmV3IFNldCgpCiAgbGV0IHN0ZXBzID0gMAogIGNvbnN0IHJlcXVlc3RzID0gaW5wdXQubWFwKCh7aWQsIGFycml2YWwsIGlucHV0LCBvdXRwdXR9LCBpbmRleCkgPT4gewogICAgaWYgKHR5cGVvZiBpZCAhPT0gJ3N0cmluZycgfHwgIWlkLnRyaW0oKSB8fCBpZC5sZW5ndGggPiA4MCB8fCBpZHMuaGFzKGlkKSkgdGhyb3cgRXJyb3IoJ1VzZSB1bmlxdWUgc3RyaW5nIElEcy4nKQogICAgaWRzLmFkZChpZCkKICAgIGlmICghW2Fycml2YWwsaW5wdXQsb3V0cHV0XS5ldmVyeShOdW1iZXIuaXNTYWZlSW50ZWdlcikgfHwgYXJyaXZhbCA8IDAgfHwgYXJyaXZhbCA+IDFlOCB8fAogICAgICAgIGlucHV0IDwgMSB8fCBvdXRwdXQgPCAxIHx8IGlucHV0ICsgb3V0cHV0ID4gMWU2KSB0aHJvdyBFcnJvcignSW52YWxpZCB0b2tlbiBjb3VudCBvciBhcnJpdmFsIGZvciAnICsgaWQpCiAgICBzdGVwcyArPSBvdXRwdXQgKyBNYXRoLmNlaWwoaW5wdXQgLyBjZmcuY2h1bmspCiAgICByZXR1cm4ge2lkLCBhcnJpdmFsLCBpbnB1dCwgb3V0cHV0LCBpbmRleCwgcmVzZXJ2ZWQ6IGlucHV0ICsgb3V0cHV0LCByZWFkOiAwLCB3cml0dGVuOiAwfQogIH0pLnNvcnQoKGEsYik9PmEuYXJyaXZhbC1iLmFycml2YWwgfHwgYS5pbmRleC1iLmluZGV4KQogIGlmIChzdGVwcyA+IDkwMDAwKSB0aHJvdyBFcnJvcignV29ya2xvYWQgZXhjZWVkcyA5MCwwMDAgc3RlcHMuIFJlZHVjZSB0b2tlbnMgb3IgcmVxdWVzdCBjb3VudC4nKQogIGNvbnN0IHBlbmRpbmcgPSByZXF1ZXN0cy5maWx0ZXIocj0+ci5yZXNlcnZlZCA8PSBjZmcuY2FwYWNpdHkpCiAgY29uc3QgcmVqZWN0ZWQgPSByZXF1ZXN0cy5maWx0ZXIocj0+ci5yZXNlcnZlZCA+IGNmZy5jYXBhY2l0eSkubWFwKHI9PnIuaWQpCiAgbGV0IG5vdyA9IDAsIG5leHQgPSAwLCBhY3RpdmUgPSBbXSwgcGVhayA9IDAsIHNlYXRUaW1lID0gMAogIGNvbnN0IHdhaXRpbmcgPSBbXSwgdGltZWxpbmUgPSBbXSwgZmluaXNoZWQgPSBbXQogIHdoaWxlIChuZXh0IDwgcGVuZGluZy5sZW5ndGggfHwgYWN0aXZlLmxlbmd0aCB8fCB3YWl0aW5nLmxlbmd0aCkgewogICAgaWYgKCF3YWl0aW5nLmxlbmd0aCAmJiAhYWN0aXZlLmxlbmd0aCkgbm93ID0gTWF0aC5tYXgobm93LCBwZW5kaW5nW25leHRdLmFycml2YWwpCiAgICB3aGlsZSAobmV4dCA8IHBlbmRpbmcubGVuZ3RoICYmIHBlbmRpbmdbbmV4dF0uYXJyaXZhbCA8PSBub3cpIHdhaXRpbmcucHVzaChwZW5kaW5nW25leHQrK10pCiAgICAvLyBSZXNlcnZlIGVhY2ggcmVxdWVzdCdzIGZ1bGwgS1YgYWxsb2NhdGlvbiBiZWZvcmUgaXQgZW50ZXJzIHRoZSBiYXRjaC4KICAgIGxldCB1c2VkID0gYWN0aXZlLnJlZHVjZSgocyxyKT0+cytyLnJlc2VydmVkLDApCiAgICBpZiAoY2ZnLnBvbGljeSAhPT0gJ3N0YXRpYycgfHwgIWFjdGl2ZS5sZW5ndGgpIHsKICAgICAgaWYgKGNmZy5wb2xpY3kgPT09ICdzaG9ydGVzdCcpIHsKICAgICAgICAvLyBLbm93bi1sZW5ndGggb3JhY2xlIHdpdGggc3RhcnZhdGlvbiBwcm90ZWN0aW9uIGFmdGVyIHR3byBzZWNvbmRzLgogICAgICAgIGNvbnN0IGNvc3QgPSByID0+IG5vdy1yLmFycml2YWwgPj0gMjAwMCA/IHIuYXJyaXZhbC1ub3cgOiByLm91dHB1dCArIHIuaW5wdXQqY2ZnLnByZWZpbGwvY2ZnLm92ZXJoZWFkCiAgICAgICAgd2FpdGluZy5zb3J0KChhLGIpPT5jb3N0KGEpLWNvc3QoYil8fGEuaW5kZXgtYi5pbmRleCkKICAgICAgfQogICAgICB3aGlsZSAoYWN0aXZlLmxlbmd0aCA8IGNmZy5zbG90cyAmJiB3YWl0aW5nLmxlbmd0aCkgewogICAgICAgIGlmICh1c2VkICsgd2FpdGluZ1swXS5yZXNlcnZlZCA+IGNmZy5jYXBhY2l0eSkgYnJlYWsKICAgICAgICBjb25zdCByID0gd2FpdGluZy5zaGlmdCgpCiAgICAgICAgci5zdGFydCA9IG5vdwogICAgICAgIHVzZWQgKz0gci5yZXNlcnZlZAogICAgICAgIGFjdGl2ZS5wdXNoKHIpCiAgICAgIH0KICAgIH0KICAgIHBlYWsgPSBNYXRoLm1heChwZWFrLCB1c2VkKQogICAgbGV0IHRva2VucyA9IDAsIGRlY29kaW5nID0gMAogICAgZm9yIChjb25zdCByIG9mIGFjdGl2ZSkgewogICAgICBpZiAoci5yZWFkIDwgci5pbnB1dCkgewogICAgICAgIGNvbnN0IHNpemUgPSBNYXRoLm1pbihjZmcuY2h1bmssci5pbnB1dC1yLnJlYWQpCiAgICAgICAgdG9rZW5zICs9IHNpemUKICAgICAgICByLnJlYWQgKz0gc2l6ZQogICAgICB9IGVsc2UgewogICAgICAgIGRlY29kaW5nKysKICAgICAgICByLndyaXR0ZW4rKwogICAgICB9CiAgICB9CiAgICBjb25zdCBkdXJhdGlvbiA9IGNmZy5vdmVyaGVhZCArIHRva2VucypjZmcucHJlZmlsbCArIGRlY29kaW5nKmNmZy5kZWNvZGUKICAgIGlmIChyZWNvcmQpIHRpbWVsaW5lLnB1c2goe3Q6bm93LGVuZDpub3crZHVyYXRpb24sYWN0aXZlOmFjdGl2ZS5sZW5ndGgsdXNlZCx3YWl0aW5nOndhaXRpbmcubGVuZ3RofSkKICAgIHNlYXRUaW1lICs9IGFjdGl2ZS5sZW5ndGggKiBkdXJhdGlvbgogICAgbm93ICs9IGR1cmF0aW9uCiAgICBhY3RpdmUgPSBhY3RpdmUuZmlsdGVyKHI9PnsKICAgICAgaWYgKHIucmVhZCA9PT0gci5pbnB1dCAmJiByLnByZWZpbGxlZCA9PT0gdW5kZWZpbmVkKSByLnByZWZpbGxlZCA9IG5vdwogICAgICBpZiAoci53cml0dGVuID09PSAxKSByLmZpcnN0ID0gbm93CiAgICAgIGlmIChyLndyaXR0ZW4gPCByLm91dHB1dCkgcmV0dXJuIHRydWUKICAgICAgci5lbmQgPSBub3cKICAgICAgci50dGZ0ID0gci5maXJzdCAtIHIuYXJyaXZhbAogICAgICByLmxhdGVuY3kgPSBub3cgLSByLmFycml2YWwKICAgICAgZmluaXNoZWQucHVzaChyKQogICAgICByZXR1cm4gZmFsc2UKICAgIH0pCiAgfQogIGNvbnN0IHRva2VucyA9IGZpbmlzaGVkLnJlZHVjZSgocyxyKT0+cytyLm91dHB1dCwwKQogIHJldHVybiB7Y29uZmlnOmNmZywgdGltZWxpbmUsIGZpbmlzaGVkOmZpbmlzaGVkLnNvcnQoKGEsYik9PmEuaW5kZXgtYi5pbmRleCksIHJlamVjdGVkLAogICAgbWV0cmljczp7ZHVyYXRpb246bm93LCBvdXRwdXRUb2tlbnM6dG9rZW5zLCB0aHJvdWdocHV0Om5vdyA/IHRva2VucyoxMDAwL25vdyA6IDAsCiAgICAgIHR0ZnQ5NTpxdWFudGlsZShmaW5pc2hlZC5tYXAocj0+ci50dGZ0KSwuOTUpLCBwOTU6cXVhbnRpbGUoZmluaXNoZWQubWFwKHI9PnIubGF0ZW5jeSksLjk1KSwKICAgICAgb2NjdXBhbmN5Om5vdyA/IHNlYXRUaW1lLyhjZmcuc2xvdHMqbm93KSA6IDAsIHBlYWssCiAgICAgIHdpdGhpbjpmaW5pc2hlZC5maWx0ZXIocj0+ci50dGZ0PD1jZmcudGFyZ2V0KS5sZW5ndGgvcmVxdWVzdHMubGVuZ3RofX0KfQoKZXhwb3J0IGZ1bmN0aW9uIHN3ZWVwKHJlcXVlc3RzLCBjb25maWcgPSB7fSkgewogIHJldHVybiBwb2xpY2llcy5mbGF0TWFwKHBvbGljeSA9PiBbMSwgMiwgNCwgOCwgMTYsIDMyXS5tYXAoc2xvdHM9PnsKICAgIGNvbnN0IHJlc3VsdCA9IHNpbXVsYXRlKHJlcXVlc3RzLHsuLi5jb25maWcscG9saWN5LHNsb3RzfSxmYWxzZSkKICAgIHJldHVybiB7cG9saWN5LHNsb3RzLC4uLnJlc3VsdC5tZXRyaWNzLHJlamVjdGVkOnJlc3VsdC5yZWplY3RlZC5sZW5ndGh9CiAgfSkpCn0K'
+import {$,escape as esc,numberText as fmt,percent as pct,stat,bind} from 'data:text/javascript;base64,ZXhwb3J0IGNvbnN0ICQgPSBpZCA9PiBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChpZCkKZXhwb3J0IGNvbnN0IGVzY2FwZSA9IHY9PlN0cmluZyh2KS5yZXBsYWNlKC9bJjw+IiddL2cscz0+KHsnJic6JyZhbXA7JywnPCc6JyZsdDsnLCc+JzonJmd0OycsJyInOicmcXVvdDsnLCInIjonJiMzOTsnfVtzXSkpCmV4cG9ydCBjb25zdCBudW1iZXJUZXh0ID0geD0+TWF0aC5yb3VuZCh4KS50b0xvY2FsZVN0cmluZygnZW4tVVMnKQpleHBvcnQgY29uc3QgcGVyY2VudCA9IHg9PigxMDAqeCkudG9GaXhlZCgxKSsnJScKZXhwb3J0IGZ1bmN0aW9uIHN0YXQobGFiZWwsdmFsdWUsZGV0YWlsLGNscz0nJykgewogIHJldHVybiBgPGRpdiBjbGFzcz0ic3RhdCI+PHNwYW4gY2xhc3M9ImV5ZWJyb3ciPiR7bGFiZWx9PC9zcGFuPjxzdHJvbmcgY2xhc3M9IiR7Y2xzfSI+JHt2YWx1ZX08L3N0cm9uZz48c21hbGw+JHtkZXRhaWx9PC9zbWFsbD48L2Rpdj5gCn0KZXhwb3J0IGZ1bmN0aW9uIHNhdmVKU09OKGRhdGEsZmlsZW5hbWUpIHsKICBjb25zdCB1cmwgPSBVUkwuY3JlYXRlT2JqZWN0VVJMKG5ldyBCbG9iKFtKU09OLnN0cmluZ2lmeShkYXRhLG51bGwsMildLHt0eXBlOidhcHBsaWNhdGlvbi9qc29uJ30pKQogIGNvbnN0IGEgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdhJykKICBhLmhyZWYgPSB1cmwKICBhLmRvd25sb2FkID0gZmlsZW5hbWUKICBhLmNsaWNrKCkKICBzZXRUaW1lb3V0KCgpPT5VUkwucmV2b2tlT2JqZWN0VVJMKHVybCksMjUwMCkKfQpleHBvcnQgZnVuY3Rpb24gYmluZChzbHVnLCBzYW1wbGUsIGFwcGx5LCByZXNldCwgcmVwb3J0KSB7CiAgJCgnZ3VpZGUnKS5vbmNsaWNrPSgpPT4kKCdoZWxwJykuc2hvd01vZGFsKCkKICAkKCdkaXNtaXNzJykub25jbGljaz0oKT0+JCgnaGVscCcpLmNsb3NlKCkKICAkKCdleGFtcGxlJykub25jbGljaz0oKT0+c2F2ZUpTT04oc2FtcGxlKCksc2x1ZysnLXNhbXBsZS5qc29uJykKICAkKCdyZXNldCcpLm9uY2xpY2s9KCk9PnsgJCgnbm90aWNlJykudGV4dENvbnRlbnQ9Jyc7IHJlc2V0KCkgfQogICQoJ3VwbG9hZCcpLm9uY2xpY2s9KCk9PiQoJ2lucHV0RmlsZScpLmNsaWNrKCkKICAkKCdpbnB1dEZpbGUnKS5vbmNoYW5nZT1hc3luYyBldmVudD0+ewogICAgY29uc3QgZmlsZT1ldmVudC50YXJnZXQuZmlsZXNbMF0KICAgIGlmKCFmaWxlKSByZXR1cm4KICAgIGV2ZW50LnRhcmdldC52YWx1ZT0nJwogICAgdHJ5IHsKICAgICAgaWYoZmlsZS5zaXplPjUqMTAyNCoxMDI0KSB0aHJvdyBFcnJvcignRmlsZSB0b28gbGFyZ2UuIExpbWl0IGlzIDUgTWlCLicpCiAgICAgIGFwcGx5KEpTT04ucGFyc2UoYXdhaXQgZmlsZS50ZXh0KCkpLGZpbGUubmFtZSkKICAgICAgJCgnbm90aWNlJykudGV4dENvbnRlbnQ9JycKICAgIH0gY2F0Y2goZXJyKSB7ICQoJ25vdGljZScpLnRleHRDb250ZW50PSdJbXBvcnQgZmFpbGVkLiAnK2Vyci5tZXNzYWdlIH0KICB9CiAgJCgnc2F2ZScpLm9uY2xpY2s9KCk9PnNhdmVKU09OKHJlcG9ydCgpLHNsdWcrJy1yZXBvcnQuanNvbicpCn0K'
+
+let config={...defaults}, seed=73, jobs=workload(), runs, current, offset=0, selected=0, animation
+const names={static:'Static batch',continuous:'Continuous',shortest:'Shortest first'}
+const controls=[
+  ['slots','Batch slots',1,32,1],['capacity','KV tokens',1024,32768,1024],
+  ['chunk','Prefill chunk',32,1024,32],['target','TTFT goal (ms)',50,5000,50]
+]
+const ms=n=>fmt(n)+' ms'
+const seconds=n=>(n/1000).toFixed(2)+'s'
+const pageSize=14
+$('sliders').innerHTML=controls.map(([key,label,min,max,step])=>`<label class="control">
+  <span class="spread">${label}<output id="v-${key}"></output></span>
+  <input aria-label="${label}" type="range" id="${key}" min="${min}" max="${max}" step="${step}"></label>`).join('')
+for(const [key] of controls) $(key).oninput=()=>{config[key]=+$(key).value; run()}
+
+function position() {
+  const fraction=+$('cursor').value/1000
+  const time=current.metrics.duration*fraction
+  const frame=current.timeline.find(t=>t.t<=time&&time<t.end)
+  $('plot').style.setProperty('--cursor',pct(fraction))
+  $('clock').textContent=seconds(time)
+  $('frame').innerHTML=`<span>Running <b>${frame?.active??0} / ${config.slots}</b></span>
+    <span>Waiting <b>${frame?.waiting??0}</b></span>
+    <span>KV reserved <b>${fmt(frame?.used??0)} / ${fmt(config.capacity)}</b></span>`
+}
+function stop() {
+  cancelAnimationFrame(animation)
+  animation=null
+  $('play').textContent='▶ Replay'
+}
+$('play').onclick=()=>{
+  if(animation) return stop()
+  const start=performance.now()
+  $('play').textContent='Ⅱ Pause'
+  function tick(now) {
+    const progress=Math.min(1000,(now-start)/10)
+    $('cursor').value=progress
+    position()
+    if(progress<1000) animation=requestAnimationFrame(tick)
+    else stop()
+  }
+  animation=requestAnimationFrame(tick)
+}
+$('cursor').oninput=()=>{stop();position()}
+
+function timeline() {
+  const {finished, metrics:m}=current
+  const chunk=finished.slice(offset,offset+pageSize)
+  const block=(a,b,color)=>b>a ? `<i style="left:${100*a/m.duration}%;width:${100*(b-a)/m.duration}%;background:${color}"></i>` : ''
+  $('plot').innerHTML=`<div class="scale"><small>ID</small><div class="row mono">${[0,1,2,3,4].map(i=>'<span>'+seconds(m.duration*i/4)+'</span>').join('')}</div></div>`+
+    chunk.map((r,i)=>`<button class="request mono ${i===selected?'selected':''}" data-job="${i}" title="${esc(r.id)} · ${ms(r.latency)}">
+    <span>${esc(r.id.slice(0,6))}</span><span class="track">${block(r.arrival,r.start,'#52637d')}${block(r.start,r.prefilled,'#bf9bff')}${block(r.prefilled,r.end,'var(--accent)')}</span></button>`).join('')
+  const r=chunk[selected]
+  $('chosen').textContent=r?`${r.id} · ${r.input} in / ${r.output} out · first token ${ms(r.ttft)} · total ${ms(r.latency)}`:'No requests fit. Increase KV capacity.'
+  $('page').textContent=chunk.length?`${offset+1}–${offset+chunk.length} of ${finished.length}`:'0 of 0'
+  $('prev').disabled=!offset
+  $('next').disabled=offset+pageSize>=finished.length
+  $('play').disabled=!finished.length
+  position()
+}
+$('plot').onclick=e=>{
+  const button=e.target.closest('[data-job]')
+  if(button){ selected=+button.dataset.job; timeline(); $('plot').querySelector('.selected').focus({preventScroll:true}) }
+}
+$('prev').onclick=()=>{offset-=pageSize;selected=0;timeline()}
+$('next').onclick=()=>{offset+=pageSize;selected=0;timeline()}
+$('policies').onclick=e=>{if(e.target.dataset.policy){config.policy=e.target.dataset.policy;run()}}
+
+function run() {
+  stop()
+  offset=selected=0
+  $('result').hidden=true
+  const slot=simulate(jobs,config)
+  current=slot
+  runs=policies.map(policy=>policy===config.policy?slot:simulate(jobs,{...config,policy},false))
+  const m=current.metrics
+  $('policies').innerHTML=policies.map(k=>`<button class="${k===config.policy?'on':''}" aria-pressed="${k===config.policy}" data-policy="${k}">${names[k]}</button>`).join('')
+  $('total').textContent=jobs.length+' jobs'
+  for (const [key] of controls) { $(key).value=config[key]; $('v-'+key).textContent=fmt(config[key]) }
+  $('stats').innerHTML=stat('Throughput',fmt(m.throughput),'output tokens / s','accent')+
+    stat('p95 first token',current.finished.length?ms(m.ttft95):'—','from request arrival')+
+    stat('Slot occupancy',pct(m.occupancy),'time-weighted average')+
+    stat('Within goal',pct(m.within),current.rejected.length+' rejected of '+jobs.length,current.rejected.length?'bad':'')
+  timeline()
+  $('comparison').innerHTML=`<table><thead><tr><th>Policy</th><th>Tokens/s</th><th>p95 first token</th><th>p95 total</th><th>Within goal</th></tr></thead><tbody>${runs.map(({config:c,metrics:m,finished})=>`<tr class="${config.policy===c.policy?'accent':''}"><td>${names[c.policy]}</td><td>${fmt(m.throughput)}</td><td>${finished.length?ms(m.ttft95):'—'}</td><td>${finished.length?ms(m.p95):'—'}</td><td>${pct(m.within)}</td></tr>`).join('')}</tbody></table>`
+  const max=Math.max(1,...runs.map(r=>r.metrics.duration))
+  $('dist').innerHTML=runs.map(r=>{
+    const qs=[.5,.95,.99].map(q=>quantile(r.finished.map(j=>j.latency),q))
+    return `<div><div class="spread"><small>${names[r.config.policy]}</small><span class="mono">${r.finished.length?qs.map(ms).join(' / '):'—'}</span></div>
+      <div class="lane">${[2,1,0].map(i=>`<i style="width:${pct(qs[i]/max)};opacity:${[1,.57,.25][i]}"></i>`).join('')}</div></div>`
+  }).join('')
+}
+$('tune').onclick=()=>{
+  const grid=sweep(jobs,config)
+  const best=grid.sort((a,b)=>b.within-a.within||b.throughput-a.throughput)[0]
+  $('result').hidden=false
+  $('result').innerHTML=best.rejected===jobs.length?'Increase KV capacity to admit a request.':
+    `<p>Highest share within ${ms(config.target)} (ties by throughput) · <b>${names[best.policy]} / ${best.slots} slots</b> · ${pct(best.within)} within goal, ${fmt(best.throughput)} tokens/s.</p>
+    <button id="apply" style="margin-top:12px">Apply configuration</button>`
+  if($('apply')) $('apply').onclick=()=>{config={...config,policy:best.policy,slots:best.slots};run()}
+}
+function generate() {
+  $('custom')?.remove()
+  jobs=workload($('work').value,seed)
+  $('shuffle').disabled=false
+  $('seed').textContent='Seed '+seed
+  run()
+}
+$('work').onchange=generate
+$('shuffle').onclick=()=>{seed++;generate()}
+bind('batchscope',()=>workload(),(data,name)=>{
+  simulate(data,{...config,chunk:32},false)
+  jobs=data
+  $('custom')?.remove()
+  const opt=new Option('Imported requests','custom',false,true)
+  opt.id='custom'
+  $('work').append(opt)
+  $('seed').textContent=name.slice(0,22)
+  $('shuffle').disabled=true
+  run()
+},()=>{seed=73;config={...defaults};$('work').value='burst';$('cursor').value=360;generate()},
+  ()=>({requests:jobs,selected:config,results:runs.map(({timeline,...r})=>r),sweep:sweep(jobs,config)}))
+// Keep keyboard focus in the open Guide, even when Tab skips buttons.
+const guideButton = $('guide')
+const guideDialog = $('help')
+guideButton.addEventListener('click', () => {
+  if (!guideDialog.open) return
+  guideDialog.scrollTop = 0
+  $('dismiss').focus()
+})
+document.addEventListener('keydown', event => {
+  if (!guideDialog.open || event.ctrlKey || event.metaKey || event.isComposing) return
+  if (event.key !== 'Tab' && event.code !== 'Tab') return
+  event.preventDefault()
+  const stops = Array.from(guideDialog.querySelectorAll('button:enabled'))
+    .filter(button => button.tabIndex >= 0 && button.getClientRects().length &&
+      getComputedStyle(button).visibility === 'visible')
+  if (!stops.length) return
+  const index = stops.indexOf(document.activeElement)
+  const next = event.shiftKey
+    ? (index <= 0 ? stops.length - 1 : index - 1)
+    : (index + 1) % stops.length
+  stops[next].focus()
+  if (next === 0) guideDialog.scrollTop = 0
+  else if (next === stops.length - 1) guideDialog.scrollTop = guideDialog.scrollHeight
+}, true)
+guideDialog.addEventListener('close', () => {
+  if (!guideDialog.open && guideButton.isConnected) guideButton.focus()
+})
+run()
+
+</script></body></html>

@@ -1,0 +1,209 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="connect-src 'none';form-action 'none';object-src 'none';base-uri 'none'">
+<title>Project lab | Samyak Jain</title>
+<link rel="stylesheet" href="portfolio.css">
+<style>
+body{width:min(92%,1040px);margin:auto;padding-bottom:3rem}
+nav{display:flex;align-items:center;border-bottom:1px solid var(--line);margin-bottom:5vh;padding:12px 0;font-size:.92rem}
+nav a{padding:14px 10px;border-radius:10px}
+nav a:first-child{margin-right:auto}
+nav a:hover,[aria-current]{color:var(--blue);background:var(--blue-tint)}
+h1{font-size:clamp(2.5rem,6vw,4.8rem);margin:22px 0 18px}
+main>p{max-width:73ch}
+article{display:grid;grid-template-columns:37% 1fr;border:1px solid var(--line);background:var(--card);border-radius:22px;margin-top:28px;box-shadow:0 14px 38px #20294909}
+article>div{min-width:0;padding:clamp(16px,3vw,34px)}
+#tools{background:var(--faint);border-radius:22px}
+label{display:block;font-weight:600;margin-bottom:18px}
+select,input{margin-top:8px;width:100%;font:inherit;font-weight:400;color:var(--ink);background:var(--card);border:1px solid var(--soft);padding:11px 8px;border-radius:9px}
+button.btn{margin:0 6px 9px 0;padding:0 12px;min-height:44px}
+#tools p,#view p{font-size:.94rem;margin:8px 0}
+#result{font-size:clamp(1.45rem,3vw,2rem);letter-spacing:-.045em;font-weight:600;color:var(--blue);line-height:1.2;overflow-wrap:anywhere}
+table{width:100%;border-collapse:collapse;font-size:.94rem;font-variant-numeric:tabular-nums;margin-top:12px}
+th,td{overflow-wrap:anywhere;text-align:right;border-bottom:1px solid var(--line);padding:12px 2px}
+th:first-child{text-align:left}
+td b{display:block;color:var(--blue)}
+td .fail{color:#ac3039}
+[data-theme=dark] td .fail{color:#ff9c92}
+svg{margin:12px 0;background:var(--paper);border-radius:12px;width:100%}
+@media(max-width:760px){article{display:block}nav{margin-bottom:26px}}
+@media(max-width:480px){nav a{padding:14px 6px}table{font-size:.82rem;overflow-wrap:anywhere}article>div{padding:14px}}
+</style>
+<nav aria-label="Project labs">
+<a id="back" href="index.html">← Project</a>
+<a href="?pipeline">Tests</a><a href="?sales">Sales</a><a href="?voice">List</a>
+</nav>
+<main>
+<div class="label" id="tag"></div>
+<h1></h1>
+<p id="scope"></p>
+<noscript>Enable JavaScript for the interactive examples.</noscript>
+<article>
+<div id="tools"></div>
+<div><div id="result" role="status" aria-atomic="true"></div><div id="view"></div></div>
+</article>
+</main>
+<script>
+try{document.documentElement.dataset.theme=localStorage.getItem('sj-theme')||'light'}catch{}
+const el=id=>document.getElementById(id)
+const mode=location.search.slice(1)
+const page=['pipeline','sales','voice'].includes(mode)?mode:'pipeline'
+el('back').href='index.html#'+page
+document.querySelector('a[href="?'+page+'"]').setAttribute('aria-current','page')
+const tools=el('tools'), view=el('view'), result=el('result')
+function intro(name,title,scope){
+  document.title=name+' | Samyak Jain'
+  el('tag').textContent='Local lab / '+name
+  document.querySelector('h1').innerHTML=title
+  el('scope').textContent=scope
+}
+function choice(label,values){
+  const box=document.createElement('label'), select=document.createElement('select')
+  box.textContent=label
+  values.forEach(value=>select.add(new Option(value)))
+  box.append(select)
+  tools.append(box)
+  return select
+}
+function table(headers,rows){
+  return '<table><thead><tr>'+headers.map(h=>'<th scope="col">'+h+'</th>').join('')+
+    '</tr></thead><tbody>'+rows.map(([h,...cells])=>'<tr><th scope="row">'+h+'</th>'+
+    cells.map(c=>'<td>'+c+'</td>').join('')+'</tr>').join('')+'</tbody></table>'
+}
+if(page==='pipeline'){
+  intro('Agent evaluation','Does the fix <em>hold?</em>',
+    'Try two tasks from my dissertation, with three checks each. This JavaScript replay assumes the change applies. It runs no Python, Docker or AI model.')
+  const task=choice('Example task',['Tiny Calc','Humanize Lite'])
+  const fix=choice('Candidate',['Original bug','Shortcut','Reference fix'])
+  const note=document.createElement('p')
+  tools.append(note)
+  function run(){
+    const human=task.selectedIndex, v=fix.selectedIndex
+    note.textContent=(human?
+      ['Compare signed bytes to 1,000.','Scale every value to kB.','Choose the unit by magnitude and keep the sign.']:
+      ['Division by zero raises an error.','Return None for every division.','Return None only for a zero divisor.'])[v]
+    const cases=human?[[-1500,'-1.5 kB'],[500,'500.0 B'],[1500,'1.5 kB']]:
+      [['1 / 0','None'],['10 / 2',5],['2 + 3',5]]
+    function test(x,k){
+      if(human){
+        const kb=k===1||(k===2?Math.abs(x):x)>=1000
+        return kb?(x/1000).toFixed(1)+' kB':x.toFixed(1)+' B'
+      }
+      const [a,op,b]=x.split(' ')
+      if(op==='+')return Number(a)+Number(b)
+      if(k===1||(k===2&&b==='0'))return 'None'
+      return b==='0'?'Error':a/b
+    }
+    let broken=0, solved=false
+    const rows=cases.map(([x,want],i)=>{
+      const before=test(x,0), after=test(x,v), ok=after===want
+      if(!i)solved=before!==want&&ok
+      else if(!ok)broken++
+      return [x+'<br>'+(i?'Guard':'Target'),want,before,after+(ok?'<b>Pass</b>':'<b class="fail">Fail</b>')]
+    })
+    result.textContent=!solved?'Target still fails':broken?'Fix breaks a guard':'All 3 checks pass'
+    view.innerHTML='<p>The target must start passing. Both guards must keep passing.</p>'+
+      table(['Input','Expected','Before','After'],rows)
+  }
+  task.onchange=fix.onchange=run
+  run()
+}
+if(page==='sales'){
+  intro('Sales prediction','Can a trend <em>predict sales?</em>',
+    'Independent least-squares example using synthetic sales. The original model and data are unavailable here. Fit a line on earlier weeks and test it on the weeks you hide.')
+  const series=choice('Sales pattern',['Steady growth','Promotion spike','Plateau'])
+  const hold=choice('Weeks to hide',[2,3,4,5])
+  hold.selectedIndex=1
+  const info=document.createElement('p')
+  tools.append(info)
+  function forecast(){
+    const y=[[18,22,21,25,30,28,35,36,37,41,46,45],
+      [18,22,21,25,30,28,35,36,68,31,26,25],
+      [14,17,24,29,31,39,40,40,40,41,39,40]][series.selectedIndex]
+    const n=y.length-Number(hold.value), train=y.slice(0,n)
+    const sum=f=>train.reduce((s,t,i)=>s+f(t,i),0)
+    const mid=(n-1)/2, avg=sum(t=>t)/n
+    const slope=sum((t,i)=>t*(i-mid))/sum((t,i)=>(i-mid)**2)
+    const predict=i=>avg+slope*(i-mid), last=y[n-1]
+    const actual=y.slice(n)
+    const error=f=>actual.reduce((s,t,i)=>s+Math.abs(t-f(i+n)),0)/actual.length
+    const line=error(predict), flat=error(()=>last)
+    info.textContent='Weeks 1–'+n+' train the line. It rises '+slope.toFixed(2)+' units per week. The baseline repeats week '+n+' ('+last+' units).'
+    result.textContent=(line<flat?'Trend':flat<line?'Baseline':'Neither')+' has lower error'
+    const x=i=>26+i*40, py=t=>178-2*t
+    const path=(values,start)=>values.map((t,i)=>x(i+start)+','+py(t)).join(' ')
+    view.innerHTML='<p role="status">Mean absolute error in units, lower is better. Trend <strong>'+line.toFixed(2)+'</strong> · Baseline <strong>'+flat.toFixed(2)+'</strong></p>'+
+      '<svg viewBox="0 0 492 206" aria-hidden="true"><rect x="'+(x(n)-20)+'" width="'+(487-x(n))+'" height="178" fill="var(--blue-tint)"/>'+
+      [20,40,60].map(t=>'<path d="M26 '+py(t)+'h440" stroke="var(--line)"/><text x="2" y="'+py(t)+'" fill="currentColor">'+t+'</text>').join('')+
+      '<polyline fill="none" stroke="var(--ink)" stroke-width="3" points="'+path(y,0)+'"/>'+
+      '<polyline fill="none" stroke="var(--blue)" stroke-dasharray="7 4" stroke-width="4" points="'+path(actual.map((_,i)=>predict(n+i)),n)+'"/>'+
+      y.map((t,i)=>'<circle cx="'+x(i)+'" cy="'+py(t)+'" r="4" fill="var(--ink)"/><text x="'+x(i)+'" y="198" fill="currentColor" text-anchor="middle">'+(i+1)+'</text>').join('')+'</svg>'+
+      '<p>Solid shows sales. Dashes show predictions for shaded weeks. Training units by week · '+train.join(', ')+'.</p>'+
+      table(['Week','Sold','Trend','Baseline'],actual.map((t,i)=>[i+n+1,t,predict(i+n).toFixed(1),last]))
+  }
+  series.onchange=hold.onchange=forecast
+  forecast()
+}
+if(page==='voice'){
+  intro('Voice assistant','Type a <em>shopping command.</em>',
+    'Explore the linked shopping assistant using typed sample transcripts. This limited parser keeps a list in page memory only. No speech, microphone, desktop actions, server or database.')
+  tools.innerHTML='<label>Sample command<input maxlength="48" autocomplete="off" spellcheck="false" value="add two apples"></label>'
+  const input=tools.querySelector('input')
+  const groups={fruit:['apple','banana','orange'],dairy:['milk','cheese'],grain:['bread','rice']}
+  const items=Object.values(groups).flat()
+  const words=['one','two','three','four','five','six','seven','eight','nine','ten']
+  const cart=new Map()
+  function render(message){
+    result.textContent=message
+    const related=[], rows=[]
+    for(const [item,n] of cart){
+      const group=Object.keys(groups).find(g=>groups[g].includes(item))
+      rows.push([item,group,n])
+      related.push(...groups[group].filter(i=>!cart.has(i)))
+    }
+    view.innerHTML=rows.length?table(['My list','Category','Qty'],rows)+
+      '<p>Related items · '+(Array.from(new Set(related)).join(', ')||'All included')+'</p>':'<p>Your shopping list is empty.</p>'
+  }
+  function run(){
+    const text=input.value.trim().toLowerCase().replace(/\s+/g,' ').replace(/^set ([a-z]+) to (\w+)$/,'set $2 $1')
+    if(text==='clear'){cart.clear();return render('List cleared')}
+    const match=text.match(/^(add|buy|remove|set|find) (?:([a-z]+|\d+) )?([a-z]+)$/)
+    const [,op,count,raw]=match||[]
+    const item=(raw||'').replace(/^(apple|banana|orange)s$/,'$1')
+    const n=count?Number(count)||words.indexOf(count)+1:1
+    if(!items.includes(item)||!n||n>99||(op==='find'&&count)||(op==='set'&&!count))
+      return render('Use a sample command')
+    const have=cart.get(item)||0
+    if(op==='find')return render(item+' · '+have+' on list')
+    if((op==='remove'||op==='set')&&!have)return render(item+' is missing')
+    if(op==='remove'&&n>have)return render('Only '+have+' available')
+    const next=op==='set'?n:op==='remove'?have-n:have+n
+    if(next)cart.set(item,next)
+    else cart.delete(item)
+    render((op==='buy'?'add':op)+' · '+item+' × '+n)
+  }
+  function button(text,action){
+    const b=document.createElement('button')
+    b.textContent=text
+    b.className=text==='Run'?'btn primary':'btn'
+    b.onclick=action
+    tools.append(b)
+  }
+  function reset(){
+    cart.clear()
+    cart.set('milk',1)
+    input.value='add two apples'
+    render('One milk to start')
+  }
+  button('Run',run)
+  button('Reset',reset)
+  input.onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)run()}
+  tools.insertAdjacentHTML('beforeend','<p>Try add, buy, set, find, remove or clear. Items include '+items.join(', ')+'. Use 1–99 or one to ten.</p>')
+  for(const text of ['buy two apples','set milk to 3','find milk','remove milk','clear'])
+    button(text,()=>{input.value=text;run()})
+  reset()
+}
+</script>
+</html>

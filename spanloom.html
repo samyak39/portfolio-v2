@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Spanloom · Agent observability</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:15px/1.5 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased}
+button,input,select,textarea{font:inherit;color:inherit;accent-color:var(--accent);min-width:0}
+button,select,input:not([type=range]),.link{font-size:13px;font-weight:550;background:var(--panel);border:1px solid var(--line);padding:9px 13px;border-radius:var(--r);min-height:38px}
+select{max-width:100%}
+button,select,input[type=range],summary{cursor:pointer}
+button:hover,.link:hover,select:hover{border-color:var(--accent);color:var(--accent)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+button:disabled{opacity:.5;cursor:default}
+button.on,.cta,.cta:hover{color:var(--on);background:var(--accent);border-color:var(--accent)}
+button.flat{border:0;background:none;padding:6px;color:var(--muted)}
+a{color:inherit;text-decoration:none}
+a:hover,button.flat:hover{color:var(--accent)}
+h1,h2,h3,p,dl,dd{margin:0}
+h1{font-size:clamp(29px,3vw,43px);line-height:1.1;letter-spacing:-.054em;font-weight:650}
+h2{font-size:18px;line-height:1.25;letter-spacing:-.035em}
+h3{font-size:14px;font-weight:650}
+p{color:var(--muted);font-size:14px}small,.small{font-size:12px;color:var(--muted)}
+.mono,.eyebrow,output,td,dd{font:13px/1.5 ui-monospace,'SFMono-Regular',Consolas,monospace;font-variant-numeric:tabular-nums}
+.eyebrow{color:var(--muted);font-size:11px;letter-spacing:1.2px;font-weight:600;text-transform:uppercase}
+.row,nav,.bar,.heading,.brand,.actions,footer,.spread,.legend{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread,.bar,.heading,footer{justify-content:space-between}
+.wrap{margin:0 auto;width:min(94%,1350px)}
+header{border-bottom:1px solid var(--line);background:var(--panel)}
+.bar{min-height:70px;padding:12px 0}
+.brand{font-weight:730;font-size:22px;letter-spacing:-1px;gap:9px}
+.brand svg{width:32px;height:32px;color:var(--accent)}
+.brand small{letter-spacing:.1px;font-size:12px;border-left:1px solid var(--line);padding-left:16px;margin-left:8px;font-weight:500}
+nav{gap:22px;color:var(--muted);font-size:13px}
+.heading{padding:32px 0 24px;gap:18px}
+.heading p{margin-top:9px;max-width:720px}
+.stack{display:grid;gap:16px;align-content:start;min-width:0}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:var(--card);min-width:0;overflow:hidden}
+.padded{padding:21px}
+.panelHead{padding:17px 21px;border-bottom:1px solid var(--line);min-height:62px}
+.strip{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:18px}
+.stat{padding:20px 22px;min-width:0}
+.stat+.stat{border-left:1px solid var(--line)}
+.stat strong{display:block;font-size:clamp(22px,2.25vw,34px);letter-spacing:-.05em;line-height:1.4;font-weight:620;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.accent{color:var(--accent)}.muted{color:var(--muted)}.bad{color:var(--bad)}.good{color:var(--good)}
+hr{border:0;border-top:1px solid var(--line);margin:0}
+.legend{font-size:12px;color:var(--muted);gap:14px}
+.dot{display:inline-block;width:9px;height:9px;background:currentColor;border-radius:3px;margin-right:6px}
+.chip{font:12px/1.4 ui-monospace,monospace;padding:4px 8px;border:1px solid var(--line);border-radius:6px;background:var(--soft)}
+.scroller{overflow:auto;scrollbar-width:thin}
+table{width:100%;border-collapse:collapse;font-size:13px;text-align:left;white-space:nowrap}
+td,th{padding:12px 16px;border-bottom:1px solid var(--line)}
+th{font-size:12px;font-weight:550;background:var(--soft);color:var(--muted);text-align:left}
+tbody tr:last-child td{border:0}tbody tr:hover{background:var(--soft)}
+label{font-size:13px;font-weight:550}
+.control{display:block}input[type=range]{width:100%;margin:10px 0 0;display:block}
+output{color:var(--accent);font-weight:bold}
+summary{font-size:13px;font-weight:600}
+details p{margin-top:10px;font-size:13px}
+footer{font-size:12px;color:var(--muted);padding:24px 0 30px}
+#notice:not(:empty){border:1px solid var(--bad);padding:12px;color:var(--bad);border-radius:var(--r);margin:12px 0;overflow-wrap:anywhere}
+dialog{background:var(--panel);color:var(--fg);border:1px solid var(--line);padding:26px;border-radius:var(--card);width:min(92vw,565px)}
+dialog::backdrop{background:rgba(5,13,25,.57)}
+dialog p{margin-top:14px;line-height:1.7}dialog a{text-decoration:underline}
+button svg{vertical-align:-3px;margin-right:5px}
+[hidden]{display:none!important}
+@media(max-width:750px){
+ .wrap{width:92%}.brand small,nav .wide{display:none}
+ .heading{padding:23px 0 17px}.bar{min-height:60px}nav{gap:12px}
+ .strip{grid-template-columns:1fr 1fr}.stat{padding:14px}.stat:nth-child(3){border-left:0}.stat:nth-child(n+3){border-top:1px solid var(--line)}
+ .padded,.panelHead{padding:15px}.actions{gap:7px}
+ button,select,.link{padding:8px 10px}
+}
+:root{--bg:#f2f5fa;--panel:#fff;--soft:#f6f8fb;--fg:#172039;--muted:#5f6c83;--line:#dce2ed;--accent:#5544d6;--on:#fff;--bad:#ca4056;--good:#137668;--r:8px;--card:14px}
+.traces{display:grid;grid-template-columns:minmax(0,1fr) 308px;gap:18px;align-items:start}
+.panel{box-shadow:0 3px 5px #40568804}
+#water{min-width:640px;overflow:auto;max-height:560px;padding-bottom:10px}
+.span{display:grid;align-items:center;grid-template-columns:clamp(184px,18vw,262px) 1fr 78px;text-align:left;padding:0 17px;width:100%;border-radius:0;min-height:42px;border:0;border-top:1px solid #edf0f5;gap:13px}
+.span.sel,.span:hover{background:#f1efff}
+.span.sel{box-shadow:inset 3px 0 var(--accent)}
+.span:first-child{border:0;position:sticky;top:0;z-index:2;background:var(--panel);font-size:11px;color:var(--muted);min-height:30px}
+.span:last-child{border-bottom:1px solid var(--line)}
+.span>span:first-child{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.span>span:last-child{text-align:right}
+.rail{height:100%;position:relative;background:repeating-linear-gradient(90deg,#e4e8f0 0 1px,transparent 1px 25%)}
+.rail i{position:absolute;top:calc(50% - 7px);height:14px;min-width:3px;border-radius:4px}
+#inspect h2{overflow-wrap:anywhere;font-size:19px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pair input{display:block;width:100%;margin-top:6px}
+#inspect dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px;font-size:13px;color:var(--muted)}
+#inspect dd{color:var(--fg);text-align:right;overflow-wrap:anywhere}
+#share{display:flex;height:9px;background:#ddd9ff;border-radius:5px;overflow:hidden}
+#share i{background:var(--accent)}
+#grid{max-height:410px}
+#grid button{border:none;padding:0;min-height:25px;background:none;color:var(--accent);font-family:system-ui;max-width:290px;overflow:hidden;text-overflow:ellipsis}
+#grid tr.sel{background:#f2f0ff}
+#foot{font-size:13px;overflow-wrap:anywhere}
+@media(max-width:1000px){.traces{grid-template-columns:100%}.traces aside{grid-template-columns:1fr 1fr}}
+@media(max-width:650px){.traces aside{grid-template-columns:100%}#traces{width:100%}}
+
+</style>
+</head><body>
+<header><div class="wrap bar">
+<div class="brand"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="3" aria-hidden="true"><path d="M4 6h21M9 16h20M4 26h18" stroke-linecap="round"/><circle cx="8" cy="6" r="4" fill="currentColor"/><circle cx="23" cy="16" r="4" fill="currentColor"/><circle cx="12" cy="26" r="4" fill="currentColor"/></svg>Spanloom <small>Agent observability</small></div>
+<nav><a class="wide" href="https://samyak39.github.io/#projects">All projects</a><button class="flat" id="guide">Guide</button><a class="link" href="https://github.com/samyak39/spanloom">GitHub ↗</a></nav>
+</div></header>
+<main class="wrap">
+<div class="heading"><div><h1>Inspect an agent run</h1><p>Trace parallel calls, isolate slow steps and check a run against your budget.</p></div>
+<div class="actions"><button id="reset">Reset</button><button id="upload"><svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M8 11V2M4 6l4-4 4 4M2 10v4h12v-4"/></svg>Import JSON</button><input hidden type="file" accept=".json,application/json" id="inputFile"><button class="cta" id="save">Export report ↓</button></div></div>
+<div id="notice" role="alert"></div>
+<div class="panel strip" id="stats"></div>
+<div class="traces">
+ <div class="panel">
+ <section class="spread panelHead"><div class="row"><h2>Span waterfall</h2><span class="chip" id="source"></span></div>
+ <select aria-label="Trace" id="traces"></select></section>
+ <div class="spread padded"><div class="legend"><span><i class="dot" style="color:var(--accent)"></i>Model</span><span><i class="dot" style="color:#289587"></i>Tool</span><span><i class="dot" style="color:#cf8325"></i>Retriever</span><span><i class="dot bad"></i>Error</span></div>
+ <label><input type="checkbox" id="errors"> Errors only</label></div>
+ <div class="scroller"><div id="water"></div></div>
+ <p class="padded" id="foot"></p>
+ </div>
+ <aside class="stack">
+  <div class="panel" id="inspect"></div>
+  <div class="panel padded stack">
+    <h2>Budget rules</h2>
+    <div class="pair"><label>Latency · ms<input type="number" min="0" id="ms" value="2500"></label>
+    <label>Spend · USD<input type="number" min="0" step="0.005" id="usd" value="0.025"></label></div>
+    <hr><h3>USD per million tokens</h3>
+    <div class="pair"><label>Input<input type="number" id="inrate" min="0" value="3"></label>
+    <label>Output<input type="number" id="outrate" min="0" value="12"></label></div>
+    <small>Illustrative flat rates across models. Any span error trips the error rule.</small>
+  </div>
+ </aside>
+</div>
+<section class="panel" style="margin-top:18px">
+ <div class="spread panelHead"><h2>Trace comparison</h2>
+ <div class="row"><input type="search" id="find" placeholder="Search trace names" aria-label="Search trace names"><label><input type="checkbox" id="failed"> Breaches only</label></div></div>
+ <div class="scroller" id="grid"></div>
+</section>
+
+</main>
+<footer class="wrap"><span>Spanloom · Built by <a href="https://samyak39.github.io/">Samyak Jain ↗</a></span><span>Local processing · Your files stay in this tab</span></footer>
+<dialog id="help"><div class="spread"><h2>About Spanloom</h2><button id="dismiss">Close</button></div><p>Pick a trace from the menu or the comparison table. Select a span to inspect its token use, cost and own time. The waterfall is scrollable on small screens.</p>
+<p>Own time subtracts the union of direct child intervals, clipped to the parent. The largest value is a useful starting point for debugging. Parallel branches may overlap, so their durations should not be added together to estimate wall time.</p>
+<p>Import an OTLP/JSON resourceSpans export up to 5 MiB with hex IDs, nanosecond timestamps and optional GenAI token attributes. Attach usage to one span per call to avoid double counting. Estimates use the prices you enter. Exported reports include names and IDs. Review them before sharing.</p><p><button id="example">Download sample JSON ↓</button></p></dialog>
+<script type="module">
+import {decode,analyze,sample,budgets} from 'data:text/javascript;base64,LyoqIFJlYWQgYSByZXN0cmljdGVkIE9UTFAvSlNPTiBwcm9qZWN0aW9uLiBVbmtub3duIGF0dHJpYnV0ZXMgYW5kIHByb21wdCB0ZXh0IGFyZSBuZXZlciBleHBvcnRlZC4gKi8KZnVuY3Rpb24gbmFub3MobikgewogIGlmICh0eXBlb2YgbiAhPT0gInN0cmluZyIgJiYgIU51bWJlci5pc1NhZmVJbnRlZ2VyKG4pKSB0aHJvdyBFcnJvcigiVXNlIHN0cmluZ3MgZm9yIG5hbm9zZWNvbmQgdGltZXN0YW1wcyIpCiAgaWYgKCEvXlxkezEsMjB9JC8udGVzdChTdHJpbmcobikpKSB0aHJvdyBFcnJvcignSW52YWxpZCBuYW5vc2Vjb25kIHRpbWVzdGFtcCcpCiAgcmV0dXJuIEJpZ0ludChuKQp9CmZ1bmN0aW9uIG51bWJlcih2KSB7CiAgY29uc3QgbiA9IE51bWJlcih2ID8/IDApCiAgaWYgKCFOdW1iZXIuaXNTYWZlSW50ZWdlcihuKSB8fCBuIDwgMCB8fCBuID4gMWUxMCkgdGhyb3cgRXJyb3IoJ0ludmFsaWQgdG9rZW4gY291bnQnKQogIHJldHVybiBuCn0KZnVuY3Rpb24gbGFiZWwocywgZmFsbGJhY2s9JycpIHsKICByZXR1cm4gU3RyaW5nKHMgPz8gZmFsbGJhY2spLnNsaWNlKDAsMTYwKQp9CmZ1bmN0aW9uIGF0dHJpYnV0ZShsaXN0ID0gW10sIC4uLm5hbWVzKSB7CiAgZm9yIChjb25zdCBrZXkgb2YgbmFtZXMpIHsKICAgIGNvbnN0IHYgPSBsaXN0LmZpbmQoaXRlbT0+aXRlbS5rZXk9PT1rZXkpPy52YWx1ZQogICAgaWYgKHYpIHJldHVybiB2LnN0cmluZ1ZhbHVlID8/IHYuaW50VmFsdWUgPz8gdi5kb3VibGVWYWx1ZQogIH0KfQpleHBvcnQgZnVuY3Rpb24gZGVjb2RlKGRvYykgewogIGlmICghQXJyYXkuaXNBcnJheShkb2M/LnJlc291cmNlU3BhbnMpKSB0aHJvdyBFcnJvcignRXhwZWN0ZWQgT1RMUCBKU09OIHdpdGggcmVzb3VyY2VTcGFucy4nKQogIGNvbnN0IGdyb3VwcyA9IG5ldyBNYXAoKQogIGxldCBjb3VudCA9IDAKICBmb3IgKGNvbnN0IHJlc291cmNlIG9mIGRvYy5yZXNvdXJjZVNwYW5zKSB7CiAgICBjb25zdCBzZXJ2aWNlID0gbGFiZWwoYXR0cmlidXRlKHJlc291cmNlLnJlc291cmNlPy5hdHRyaWJ1dGVzLCdzZXJ2aWNlLm5hbWUnKSwndW5rbm93bicpCiAgICBmb3IgKGNvbnN0IHNjb3BlIG9mIHJlc291cmNlLnNjb3BlU3BhbnMgPz8gW10pIHsKICAgICAgZm9yIChjb25zdCBzcGFuIG9mIHNjb3BlLnNwYW5zID8/IFtdKSB7CiAgICAgICAgaWYgKCsrY291bnQgPiA1MDAwKSB0aHJvdyBFcnJvcignTGltaXQgb2YgNSwwMDAgc3BhbnMgcGVyIGZpbGUuJykKICAgICAgICBjb25zdCBpZCA9IGxhYmVsKHNwYW4uc3BhbklkKS50b0xvd2VyQ2FzZSgpCiAgICAgICAgY29uc3QgdHJhY2UgPSBsYWJlbChzcGFuLnRyYWNlSWQpLnRvTG93ZXJDYXNlKCkKICAgICAgICBjb25zdCBwYXJlbnQgPSBsYWJlbChzcGFuLnBhcmVudFNwYW5JZCkudG9Mb3dlckNhc2UoKQogICAgICAgIGlmICgvXjArJC8udGVzdChpZCkgfHwgL14wKyQvLnRlc3QodHJhY2UpIHx8ICEvXlthLWYwLTldezE2fSQvLnRlc3QoaWQpIHx8ICEvXlthLWYwLTldezMyfSQvLnRlc3QodHJhY2UpIHx8CiAgICAgICAgICAgIChwYXJlbnQgJiYgIS9eW2EtZjAtOV17MTZ9JC8udGVzdChwYXJlbnQpKSkgdGhyb3cgRXJyb3IoJ0V4cGVjdGVkIGhleGFkZWNpbWFsIHRyYWNlIGFuZCBzcGFuIElEcy4nKQogICAgICAgIGNvbnN0IHN0YXJ0ID0gbmFub3Moc3Bhbi5zdGFydFRpbWVVbml4TmFubyksIGVuZCA9IG5hbm9zKHNwYW4uZW5kVGltZVVuaXhOYW5vKQogICAgICAgIGlmIChlbmQgPCBzdGFydCkgdGhyb3cgRXJyb3IoJ05lZ2F0aXZlIGR1cmF0aW9uIGZvciAnICsgaWQpCiAgICAgICAgY29uc3QgZ2V0ID0gKC4uLmtleXMpPT5hdHRyaWJ1dGUoc3Bhbi5hdHRyaWJ1dGVzLC4uLmtleXMpCiAgICAgICAgY29uc3Qga2luZCA9IGxhYmVsKGdldCgnb3BlbmluZmVyZW5jZS5zcGFuLmtpbmQnLCdnZW5fYWkub3BlcmF0aW9uLm5hbWUnKSwnb3BlcmF0aW9uJykudG9Mb3dlckNhc2UoKQogICAgICAgIGNvbnN0IHJvdyA9IHtpZCwgdHJhY2UsIHNlcnZpY2UsIHBhcmVudCwgbmFtZTpsYWJlbChzcGFuLm5hbWUsJ3VubmFtZWQnKSwga2luZCwKICAgICAgICAgIG1vZGVsOmxhYmVsKGdldCgnZ2VuX2FpLnJlc3BvbnNlLm1vZGVsJywnZ2VuX2FpLnJlcXVlc3QubW9kZWwnLCdsbG0ubW9kZWxfbmFtZScpKSwKICAgICAgICAgIGVycm9yOlsyLCdTVEFUVVNfQ09ERV9FUlJPUiddLmluY2x1ZGVzKHNwYW4uc3RhdHVzPy5jb2RlKSwgc3RhcnQsIGVuZCwKICAgICAgICAgIGlucHV0Om51bWJlcihnZXQoJ2dlbl9haS51c2FnZS5pbnB1dF90b2tlbnMnLCdsbG0udG9rZW5fY291bnQucHJvbXB0JywnZ2VuX2FpLnVzYWdlLnByb21wdF90b2tlbnMnKSksCiAgICAgICAgICBvdXRwdXQ6bnVtYmVyKGdldCgnZ2VuX2FpLnVzYWdlLm91dHB1dF90b2tlbnMnLCdsbG0udG9rZW5fY291bnQuY29tcGxldGlvbicsJ2dlbl9haS51c2FnZS5jb21wbGV0aW9uX3Rva2VucycpKX0KICAgICAgICBpZiAoIWdyb3Vwcy5oYXModHJhY2UpKSBncm91cHMuc2V0KHRyYWNlLCBbXSkKICAgICAgICBncm91cHMuZ2V0KHRyYWNlKS5wdXNoKHJvdykKICAgICAgfQogICAgfQogIH0KICBpZiAoIWNvdW50KSB0aHJvdyBFcnJvcignTm8gc3BhbnMgaW4gdGhpcyBleHBvcnQuJykKICByZXR1cm4gWy4uLmdyb3Vwc10ubWFwKChbaWQscm93c10pPT4gewogICAgY29uc3QgdDAgPSByb3dzLnJlZHVjZSgodCxyKT0+ci5zdGFydDx0P3Iuc3RhcnQ6dCxyb3dzWzBdLnN0YXJ0KQogICAgcmV0dXJuIHtpZCwgcm93czpyb3dzLm1hcChyPT4oey4uLnIsc3RhcnQ6TnVtYmVyKHIuc3RhcnQtdDApLzFlNixlbmQ6TnVtYmVyKHIuZW5kLXQwKS8xZTZ9KSl9CiAgfSkKfQoKLy8gTGVuZ3RoIG9mIHRoZSB1bmlvbiBvZiBkaXJlY3QgY2hpbGRyZW4sIGNsaXBwZWQgdG8gdGhlIHBhcmVudCBpbnRlcnZhbC4KZXhwb3J0IGZ1bmN0aW9uIGNvdmVyZWQocGFyZW50LCBjaGlsZHJlbikgewogIGxldCBjdXJzb3IgPSBwYXJlbnQuc3RhcnQsIHRvdGFsID0gMAogIGZvciAoY29uc3QgY2hpbGQgb2YgWy4uLmNoaWxkcmVuXS5zb3J0KChhLGIpPT5hLnN0YXJ0LWIuc3RhcnQpKSB7CiAgICBjb25zdCBsZWZ0ID0gTWF0aC5tYXgoY3Vyc29yLGNoaWxkLnN0YXJ0KQogICAgY29uc3QgcmlnaHQgPSBNYXRoLm1pbihwYXJlbnQuZW5kLGNoaWxkLmVuZCkKICAgIHRvdGFsICs9IE1hdGgubWF4KDAscmlnaHQtbGVmdCkKICAgIGN1cnNvciA9IE1hdGgubWF4KGN1cnNvcixyaWdodCkKICB9CiAgcmV0dXJuIHRvdGFsCn0KZXhwb3J0IGZ1bmN0aW9uIGFuYWx5emUodHJhY2UsIHJhdGVzPXtpbnB1dDozLG91dHB1dDoxMn0pIHsKICBpZiAoIVtyYXRlcy5pbnB1dCxyYXRlcy5vdXRwdXRdLmV2ZXJ5KG49Pk51bWJlci5pc0Zpbml0ZShuKSYmbj49MCYmbjw9MWU2KSkgdGhyb3cgRXJyb3IoJ0NoZWNrIHRva2VuIHByaWNlcy4nKQogIGNvbnN0IG5vZGVzID0gbmV3IE1hcCgpLCB3YXJuaW5ncyA9IFtdLCByb290cyA9IFtdCiAgZm9yIChjb25zdCByb3cgb2YgdHJhY2Uucm93cykgewogICAgaWYgKG5vZGVzLmhhcyhyb3cuaWQpKSB0aHJvdyBFcnJvcignRHVwbGljYXRlIHNwYW4gSUQgJyArIHJvdy5pZCkKICAgIG5vZGVzLnNldChyb3cuaWQsey4uLnJvdywgY2hpbGRyZW46W119KQogIH0KICBmb3IgKGNvbnN0IHJvdyBvZiBub2Rlcy52YWx1ZXMoKSkgewogICAgY29uc3QgcGFyZW50ID0gbm9kZXMuZ2V0KHJvdy5wYXJlbnQpCiAgICBpZiAoIXBhcmVudCkgewogICAgICByb290cy5wdXNoKHJvdykKICAgICAgaWYgKHJvdy5wYXJlbnQpIHdhcm5pbmdzLnB1c2goJ01pc3NpbmcgcGFyZW50IGZvciAnK3Jvdy5uYW1lKQogICAgfSBlbHNlIHsKICAgICAgaWYgKHBhcmVudC5zdGFydD5yb3cuc3RhcnQgfHwgcGFyZW50LmVuZDxyb3cuZW5kKSB3YXJuaW5ncy5wdXNoKCdPdXRzaWRlIHBhcmVudCBpbnRlcnZhbDogJytyb3cubmFtZSkKICAgICAgcGFyZW50LmNoaWxkcmVuLnB1c2gocm93KQogICAgfQogIH0KICBjb25zdCBmbGF0ID0gW10KICBjb25zdCBzdGFjayA9IHJvb3RzLnNvcnQoKGEsYik9PmIuc3RhcnQtYS5zdGFydCkubWFwKHJvdz0+W3JvdywwXSkKICB3aGlsZSAoc3RhY2subGVuZ3RoKSB7CiAgICBjb25zdCBbbm9kZSxkZXB0aF0gPSBzdGFjay5wb3AoKQogICAgY29uc3Qge2NoaWxkcmVuLC4uLnJvd30gPSBub2RlCiAgICBjb25zdCBkdXJhdGlvbiA9IHJvdy5lbmQtcm93LnN0YXJ0CiAgICBjb25zdCBzZWxmID0gTWF0aC5tYXgoMCxkdXJhdGlvbi1jb3ZlcmVkKHJvdyxjaGlsZHJlbikpCiAgICBjb25zdCBjb3N0ID0gKHJvdy5pbnB1dCpyYXRlcy5pbnB1dCtyb3cub3V0cHV0KnJhdGVzLm91dHB1dCkvMWU2CiAgICBmbGF0LnB1c2goey4uLnJvdyxkZXB0aCxkdXJhdGlvbixzZWxmLGNvc3R9KQogICAgZm9yIChjb25zdCBjaGlsZCBvZiBjaGlsZHJlbi5zb3J0KChhLGIpPT5iLnN0YXJ0LWEuc3RhcnQpKSBzdGFjay5wdXNoKFtjaGlsZCxkZXB0aCsxXSkKICB9CiAgaWYgKGZsYXQubGVuZ3RoICE9PSBub2Rlcy5zaXplKSB0aHJvdyBFcnJvcignQ3ljbGljIHNwYW4gcGFyZW50IHJlZmVyZW5jZXMnKQogIGNvbnN0IHN1bSA9IGs9PmZsYXQucmVkdWNlKChzLHIpPT5zK3Jba10sMCkKICByZXR1cm4ge2lkOnRyYWNlLmlkLCBuYW1lOmZsYXRbMF0ubmFtZSwgc3BhbnM6ZmxhdCwgZHVyYXRpb246TWF0aC5tYXgoLi4uZmxhdC5tYXAocj0+ci5lbmQpKSwKICAgIGVycm9yczpmbGF0LmZpbHRlcihyPT5yLmVycm9yKS5sZW5ndGgsaW5wdXQ6c3VtKCdpbnB1dCcpLG91dHB1dDpzdW0oJ291dHB1dCcpLGNvc3Q6c3VtKCdjb3N0JyksCiAgICBob3RzcG90OmZsYXQucmVkdWNlKChhLGIpPT5iLnNlbGY+YS5zZWxmP2I6YSkuaWQsd2FybmluZ3N9Cn0KZXhwb3J0IGZ1bmN0aW9uIGJ1ZGdldHMocmVwb3J0LCB7bXM9MjUwMCx1c2Q9LjAyNSxlcnJvcnM9MH09e30pIHsKICBpZiAoIVttcyx1c2QsZXJyb3JzXS5ldmVyeSh4PT5OdW1iZXIuaXNGaW5pdGUoeCkmJng+PTApKSB0aHJvdyBFcnJvcignSW52YWxpZCBidWRnZXRzJykKICByZXR1cm4gW3JlcG9ydC5kdXJhdGlvbj5tcyAmJiAnbGF0ZW5jeScscmVwb3J0LmNvc3Q+dXNkICYmICdzcGVuZCcscmVwb3J0LmVycm9ycz5lcnJvcnMgJiYgJ2Vycm9ycyddLmZpbHRlcihCb29sZWFuKQp9CgpleHBvcnQgZnVuY3Rpb24gc2FtcGxlKCkgewogIGNvbnN0IGhleCA9IG49Pm4udG9TdHJpbmcoMTYpLnBhZFN0YXJ0KDE2LCcwJykKICBjb25zdCBydW5zID0gW1snU3VwcG9ydCDCtyByZWZ1bmQnLDEsMl0sWydEb2NzIMK3IHNlYXJjaCcsLjYyLDBdLFsnVHJpYWdlIMK3IGVzY2FsYXRpb24nLDEuNDMsMV0sCiAgICAgICAgICAgICAgICBbJ09yZGVycyDCtyB0cmFja2luZycsLjc5LDBdLFsnU3VwcG9ydCDCtyBwb2xpY3knLC44OSwwXV0KICBjb25zdCBzcGFucyA9IFtdCiAgcnVucy5mb3JFYWNoKChbdGl0bGUsc2NhbGUsZmFpbF0saW5kZXgpPT57CiAgICBjb25zdCBhdHRyID0gKGtleSx2KT0+KHtrZXksdmFsdWU6dHlwZW9mIHY9PT0nc3RyaW5nJz97c3RyaW5nVmFsdWU6dn06e2ludFZhbHVlOlN0cmluZyh2KX19KQogICAgY29uc3QgdGltZSA9IG1zPT5TdHJpbmcoMTcyMDAwMDAwMDAwMDAwMDAwMG4gKyBCaWdJbnQoaW5kZXgpKjYwMDAwMDAwMDBuICsgQmlnSW50KE1hdGgucm91bmQobXMqc2NhbGUqMWU2KSkpCiAgICBmdW5jdGlvbiBhZGQobixwLG5hbWUsa2luZCxzdGFydCxlbmQsdG9rZW5zLGZhaWxlZD1mYWxzZSkgewogICAgICBjb25zdCBhdHRycyA9IFthdHRyKCdvcGVuaW5mZXJlbmNlLnNwYW4ua2luZCcsa2luZCldCiAgICAgIGlmICh0b2tlbnMpIGF0dHJzLnB1c2goYXR0cignZ2VuX2FpLnJlcXVlc3QubW9kZWwnLG49PT0yPydyb3V0ZXItc21hbGwnOid3cml0ZXItbGFyZ2UnKSwKICAgICAgICBhdHRyKCdnZW5fYWkudXNhZ2UuaW5wdXRfdG9rZW5zJyx0b2tlbnNbMF0pLGF0dHIoJ2dlbl9haS51c2FnZS5vdXRwdXRfdG9rZW5zJyx0b2tlbnNbMV0pKQogICAgICBzcGFucy5wdXNoKHt0cmFjZUlkOmhleCgzMzAxKStoZXgoODQzK2luZGV4KSxzcGFuSWQ6aGV4KG4pLHBhcmVudFNwYW5JZDpwP2hleChwKTonJywKICAgICAgICBzdGFydFRpbWVVbml4TmFubzp0aW1lKHN0YXJ0KSxlbmRUaW1lVW5peE5hbm86dGltZShlbmQpLG5hbWUsc3RhdHVzOntjb2RlOmZhaWxlZD8yOjF9LGF0dHJpYnV0ZXM6YXR0cnN9KQogICAgfQogICAgYWRkKDEsMCx0aXRsZSwnYWdlbnQnLDAsMjg0MCkKICAgIGFkZCgyLDEsJ0NsYXNzaWZ5IGludGVudCcsJ2xsbScsMzAsMzYwLFszNTAsMjRdKQogICAgYWRkKDMsMSwnR2F0aGVyIGNvbnRleHQnLCdjaGFpbicsMzcwLDEzMjApCiAgICBhZGQoNCwzLCdTZWFyY2ggcG9saWN5JywncmV0cmlldmVyJywzODAsMTA5MCkKICAgIGFkZCg1LDMsJ0FjY291bnQgbG9va3VwJywndG9vbCcsNDAwLGZhaWw/Nzg1OjEyMTAsbnVsbCwhIWZhaWwpCiAgICBpZiAoZmFpbCkgYWRkKDYsMywnUmV0cnkgbG9va3VwJywndG9vbCcsODI2LDEyMjApCiAgICBhZGQoNywzLCdSZXJhbmsgcGFzc2FnZXMnLCd0b29sJywxMTAwLDEzMDApCiAgICBhZGQoOCwxLCdEcmFmdCByZXNwb25zZScsJ2xsbScsMTM1MCwyNTkwLFsyMTUwK2luZGV4KjMxMCw0NjQraW5kZXgqMzBdKQogICAgYWRkKDksMSwnQ2hlY2sgY2l0YXRpb25zJywndG9vbCcsMjYxMCwyNzkwLG51bGwsZmFpbD09PTIpCiAgfSkKICByZXR1cm4ge3Jlc291cmNlU3BhbnM6W3tyZXNvdXJjZTp7YXR0cmlidXRlczpbe2tleTonc2VydmljZS5uYW1lJyx2YWx1ZTp7c3RyaW5nVmFsdWU6J3N1cHBvcnQtZGVtbyd9fV19LAogICAgc2NvcGVTcGFuczpbe3Njb3BlOntuYW1lOidleGFtcGxlJ30sc3BhbnN9XX1dfQp9Cg=='
+import {$,escape as esc,stat,numberText as fmt,percent as pct,bind} from 'data:text/javascript;base64,ZXhwb3J0IGNvbnN0ICQgPSBpZCA9PiBkb2N1bWVudC5nZXRFbGVtZW50QnlJZChpZCkKZXhwb3J0IGNvbnN0IGVzY2FwZSA9IHY9PlN0cmluZyh2KS5yZXBsYWNlKC9bJjw+IiddL2cscz0+KHsnJic6JyZhbXA7JywnPCc6JyZsdDsnLCc+JzonJmd0OycsJyInOicmcXVvdDsnLCInIjonJiMzOTsnfVtzXSkpCmV4cG9ydCBjb25zdCBudW1iZXJUZXh0ID0geD0+TWF0aC5yb3VuZCh4KS50b0xvY2FsZVN0cmluZygnZW4tVVMnKQpleHBvcnQgY29uc3QgcGVyY2VudCA9IHg9PigxMDAqeCkudG9GaXhlZCgxKSsnJScKZXhwb3J0IGZ1bmN0aW9uIHN0YXQobGFiZWwsdmFsdWUsZGV0YWlsLGNscz0nJykgewogIHJldHVybiBgPGRpdiBjbGFzcz0ic3RhdCI+PHNwYW4gY2xhc3M9ImV5ZWJyb3ciPiR7bGFiZWx9PC9zcGFuPjxzdHJvbmcgY2xhc3M9IiR7Y2xzfSI+JHt2YWx1ZX08L3N0cm9uZz48c21hbGw+JHtkZXRhaWx9PC9zbWFsbD48L2Rpdj5gCn0KZXhwb3J0IGZ1bmN0aW9uIHNhdmVKU09OKGRhdGEsZmlsZW5hbWUpIHsKICBjb25zdCB1cmwgPSBVUkwuY3JlYXRlT2JqZWN0VVJMKG5ldyBCbG9iKFtKU09OLnN0cmluZ2lmeShkYXRhLG51bGwsMildLHt0eXBlOidhcHBsaWNhdGlvbi9qc29uJ30pKQogIGNvbnN0IGEgPSBkb2N1bWVudC5jcmVhdGVFbGVtZW50KCdhJykKICBhLmhyZWYgPSB1cmwKICBhLmRvd25sb2FkID0gZmlsZW5hbWUKICBhLmNsaWNrKCkKICBzZXRUaW1lb3V0KCgpPT5VUkwucmV2b2tlT2JqZWN0VVJMKHVybCksMjUwMCkKfQpleHBvcnQgZnVuY3Rpb24gYmluZChzbHVnLCBzYW1wbGUsIGFwcGx5LCByZXNldCwgcmVwb3J0KSB7CiAgJCgnZ3VpZGUnKS5vbmNsaWNrPSgpPT4kKCdoZWxwJykuc2hvd01vZGFsKCkKICAkKCdkaXNtaXNzJykub25jbGljaz0oKT0+JCgnaGVscCcpLmNsb3NlKCkKICAkKCdleGFtcGxlJykub25jbGljaz0oKT0+c2F2ZUpTT04oc2FtcGxlKCksc2x1ZysnLXNhbXBsZS5qc29uJykKICAkKCdyZXNldCcpLm9uY2xpY2s9KCk9PnsgJCgnbm90aWNlJykudGV4dENvbnRlbnQ9Jyc7IHJlc2V0KCkgfQogICQoJ3VwbG9hZCcpLm9uY2xpY2s9KCk9PiQoJ2lucHV0RmlsZScpLmNsaWNrKCkKICAkKCdpbnB1dEZpbGUnKS5vbmNoYW5nZT1hc3luYyBldmVudD0+ewogICAgY29uc3QgZmlsZT1ldmVudC50YXJnZXQuZmlsZXNbMF0KICAgIGlmKCFmaWxlKSByZXR1cm4KICAgIGV2ZW50LnRhcmdldC52YWx1ZT0nJwogICAgdHJ5IHsKICAgICAgaWYoZmlsZS5zaXplPjUqMTAyNCoxMDI0KSB0aHJvdyBFcnJvcignRmlsZSB0b28gbGFyZ2UuIExpbWl0IGlzIDUgTWlCLicpCiAgICAgIGFwcGx5KEpTT04ucGFyc2UoYXdhaXQgZmlsZS50ZXh0KCkpLGZpbGUubmFtZSkKICAgICAgJCgnbm90aWNlJykudGV4dENvbnRlbnQ9JycKICAgIH0gY2F0Y2goZXJyKSB7ICQoJ25vdGljZScpLnRleHRDb250ZW50PSdJbXBvcnQgZmFpbGVkLiAnK2Vyci5tZXNzYWdlIH0KICB9CiAgJCgnc2F2ZScpLm9uY2xpY2s9KCk9PnNhdmVKU09OKHJlcG9ydCgpLHNsdWcrJy1yZXBvcnQuanNvbicpCn0K'
+
+let raw, runs, selected, active, rates, limits
+const money=x=>'$'+x.toFixed(5)
+const ms=x=>x<1&&x>0 ? (x*1000).toFixed(1)+' μs' : (x<100?x.toFixed(1):fmt(x))+' ms'
+const color=r=>r.error?'var(--bad)':({__proto__:null,llm:'var(--accent)',chat:'var(--accent)',tool:'#289587',retriever:'#cf8325'})[r.kind]??'#8192b7'
+function inspect(r) {
+  const pairs=[['Service',r.service],['Model',r.model||'—'],['Start',ms(r.start)],['Duration',ms(r.duration)],
+    ['Input / output',fmt(r.input)+' / '+fmt(r.output)],['Est. spend',money(r.cost)],['Span ID',r.id]]
+  $('inspect').innerHTML=`<div class="spread panelHead"><span class="eyebrow">Span details</span>
+    <b class="chip ${r.error?'bad':'good'}">${r.error?'Error':'No error'}</b></div>
+    <div class="stack padded"><h2>${esc(r.name)}</h2>
+    <div><div class="spread"><small>Own time</small><b class="mono">${ms(r.self)}</b></div>
+    <div id="share"><i style="width:${pct(r.duration?r.self/r.duration:0)}"></i></div></div>
+    <dl>${pairs.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join('')}</dl></div>`
+}
+function show() {
+  const run=runs[selected]
+  const flags=budgets(run,limits)
+  $('stats').innerHTML=stat('Wall time',ms(run.duration),fmt(run.spans.length)+' spans',flags.includes('latency')?'bad':'')+
+    stat('Total tokens',fmt(run.input+run.output),fmt(run.input)+' in · '+fmt(run.output)+' out')+
+    stat('Est. spend',money(run.cost),'Per trace',flags.includes('spend')?'bad':'')+
+    stat('Span errors',run.errors,flags.length?'Check '+flags.join(', '):'Within budget',run.errors?'bad':'good')
+  const visible=run.spans.filter(r=>!$('errors').checked||r.error)
+  if(!visible.some(r=>r.id===active)) active=visible[0]?.id
+  const unit=100/Math.max(run.duration,.000001)
+  $('water').innerHTML=`<div class="span"><span>Span name</span><span class="spread">${[0,1,2,3,4].map(i=>'<span>'+ms(run.duration*i/4)+'</span>').join('')}</span><span>Duration</span></div>`+
+    visible.map(r=>`<button data-id="${r.id}" class="span ${active===r.id?'sel':''}" aria-pressed="${r.id===active}">
+      <span style="padding-left:${Math.min(r.depth,5)*13}px" title="${esc(r.name)}">${r.depth?'└  ':''}<i class="dot" style="color:${color(r)}"></i>${esc(r.name)}</span>
+      <span class="rail"><i style="left:${unit*r.start}%;width:${unit*r.duration}%;background:${color(r)}"></i></span>
+      <span class="mono">${ms(r.duration)}</span></button>`).join('')
+  const hot=run.spans.find(r=>r.id===run.hotspot)
+  $('foot').textContent=`Largest own time · ${hot.name} took ${ms(hot.self)} excluding child intervals. ${run.warnings.slice(0,3).join(' · ')}`
+  if(visible.length) inspect(visible.find(r=>r.id===active))
+  else $('inspect').innerHTML='<p class="padded">No errors in this trace. Clear the filter to inspect all spans.</p>'
+}
+function grid() {
+  const search=$('find').value.trim().toLowerCase()
+  const rows=runs.map((r,i)=>{
+    const flags=budgets(r,limits)
+    if(($('failed').checked&&!flags.length)||!(r.name+' '+r.id).toLowerCase().includes(search)) return ''
+    return `<tr class="${i===selected?'sel':''}"><td><button data-open="${i}">${esc(r.name)} · ${r.id.slice(-5)}</button></td>
+      <td>${ms(r.duration)}</td><td>${fmt(r.input+r.output)}</td><td>${money(r.cost)}</td>
+      <td class="${flags.length?'bad':'good'}">${flags.join(' · ')||'Within budget'}</td></tr>`
+  }).join('')
+  $('grid').innerHTML=rows?`<table><thead><tr><th>Trace</th><th>Duration</th><th>Tokens</th><th>Spend</th><th>Budget check</th></tr></thead><tbody>${rows}</tbody></table>`:'<p class="padded">No traces match these filters.</p>'
+}
+function choose(index) {
+  selected=index
+  $('traces').value=index
+  $('errors').checked=false
+  active=runs[index].hotspot
+  show()
+  grid()
+}
+function calculate(data) {
+  const read=id=>{
+    const n=$(id).valueAsNumber
+    if(!Number.isFinite(n)||n<0||n>1e6) throw Error('Use a number between 0 and 1,000,000.')
+    return n
+  }
+  const nextRates={input:read('inrate'),output:read('outrate')}
+  const nextLimits={ms:read('ms'),usd:read('usd')}
+  const next=data.map(t=>analyze(t,nextRates))
+  raw=data
+  runs=next
+  rates=nextRates
+  limits=nextLimits
+}
+function load(doc,name) {
+  calculate(decode(doc))
+  $('source').textContent=name.slice(0,24)
+  $('traces').replaceChildren(...runs.map((r,i)=>new Option(r.name+' · '+r.id.slice(-5),i)))
+  $('find').value=''
+  $('failed').checked=false
+  choose(0)
+}
+function reset() {
+  $('inrate').value=3
+  $('outrate').value=12
+  $('ms').value=2500
+  $('usd').value=.025
+  load(sample(),'Sample data')
+}
+for(const id of ['inrate','outrate','ms','usd']) $(id).oninput=()=>{
+  try { calculate(raw);show();grid();$('notice').textContent='';$('save').disabled=false }
+  catch(e){$('notice').textContent=e.message;$('save').disabled=true}
+}
+$('water').onclick=e=>{
+  const btn=e.target.closest('[data-id]')
+  if (!btn) return
+  active=btn.dataset.id
+  show()
+  $('water').querySelector('.sel').focus({preventScroll:true})
+}
+$('grid').onclick=e=>{
+  if(e.target.dataset.open!==undefined){choose(+e.target.dataset.open);$('traces').scrollIntoView({block:'center'})}
+}
+$('traces').onchange=()=>choose(+$('traces').value)
+$('errors').onchange=show
+$('find').oninput=grid
+$('failed').onchange=grid
+bind('spanloom',sample,load,()=>{reset();$('save').disabled=false},()=>({rates,limits,traces:runs.map(r=>({...r,breaches:budgets(r,limits)}))}))
+// Keep keyboard focus in the open Guide, even when Tab skips buttons.
+const guideButton = $('guide')
+const guideDialog = $('help')
+guideButton.addEventListener('click', () => {
+  if (!guideDialog.open) return
+  guideDialog.scrollTop = 0
+  $('dismiss').focus()
+})
+document.addEventListener('keydown', event => {
+  if (!guideDialog.open || event.ctrlKey || event.metaKey || event.isComposing) return
+  if (event.key !== 'Tab' && event.code !== 'Tab') return
+  event.preventDefault()
+  const stops = Array.from(guideDialog.querySelectorAll('button:enabled'))
+    .filter(button => button.tabIndex >= 0 && button.getClientRects().length &&
+      getComputedStyle(button).visibility === 'visible')
+  if (!stops.length) return
+  const index = stops.indexOf(document.activeElement)
+  const next = event.shiftKey
+    ? (index <= 0 ? stops.length - 1 : index - 1)
+    : (index + 1) % stops.length
+  stops[next].focus()
+  if (next === 0) guideDialog.scrollTop = 0
+  else if (next === stops.length - 1) guideDialog.scrollTop = guideDialog.scrollHeight
+}, true)
+guideDialog.addEventListener('close', () => {
+  if (!guideDialog.open && guideButton.isConnected) guideButton.focus()
+})
+reset()
+
+</script></body></html>
